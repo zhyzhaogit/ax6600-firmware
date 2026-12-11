@@ -12,9 +12,7 @@ default_enabled_profiles:
   - "memory-boost"
   - "proxy-stack"
   - "connectivity"
-  - "storage-nas"
   - "usb-network"
-  - "docker"
 
 profiles:
   access-localization:
@@ -34,21 +32,13 @@ profiles:
         required: false
       - name: "luci-i18n-mosdns-zh-cn"
         required: false
-      - name: "luci-i18n-passwall-zh-cn"
-        required: false
       - name: "luci-i18n-zerotier-zh-cn"
         required: false
       - name: "luci-i18n-easytier-zh-cn"
         required: false
       - name: "luci-i18n-lucky-zh-cn"
         required: false
-      - name: "luci-i18n-diskman-zh-cn"
-        required: false
-      - name: "luci-i18n-dockerman-zh-cn"
-        required: false
       - name: "luci-i18n-netdata-zh-cn"
-        required: false
-      - name: "luci-i18n-samba4-zh-cn"
         required: false
       - name: "luci-i18n-statistics-zh-cn"
         required: false
@@ -97,7 +87,13 @@ profiles:
   proxy-stack:
     packages:
       - "luci-app-openclash"
+      - "kmod-nft-tproxy"
+
+  passwall:
+    packages:
       - "luci-app-passwall"
+      - name: "luci-i18n-passwall-zh-cn"
+        required: false
       - "kmod-nft-tproxy"
     config_markers:
       - "CONFIG_PACKAGE_ipt2socks=y"
@@ -131,8 +127,12 @@ profiles:
       - "btrfs-progs"
       - "lsblk"
       - "luci-app-diskman"
+      - name: "luci-i18n-diskman-zh-cn"
+        required: false
       - "samba4-server"
       - "luci-app-samba4"
+      - name: "luci-i18n-samba4-zh-cn"
+        required: false
 
   usb-network:
     packages:
@@ -151,6 +151,8 @@ profiles:
       - "docker-compose"
       - "luci-lib-docker"
       - "luci-app-dockerman"
+      - name: "luci-i18n-dockerman-zh-cn"
+        required: false
 
 sources:
   built_in:
