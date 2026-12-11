@@ -22,9 +22,7 @@ release:
     - "memory-boost"
     - "proxy-stack"
     - "connectivity"
-    - "storage-nas"
     - "usb-network"
-    - "docker"
 
 network_defaults:
   lan_ip: "10.0.0.1"
@@ -52,6 +50,7 @@ config_fragments:
     observability: "config/ax6600/40-optional-profiles/observability.config"
     memory-boost: "config/ax6600/40-optional-profiles/memory-boost.config"
     proxy-stack: "config/ax6600/40-optional-profiles/proxy-stack.config"
+    passwall: "config/ax6600/40-optional-profiles/passwall.config"
     connectivity: "config/ax6600/40-optional-profiles/connectivity.config"
     storage-nas: "config/ax6600/40-optional-profiles/storage-nas.config"
     usb-network: "config/ax6600/40-optional-profiles/usb-network.config"

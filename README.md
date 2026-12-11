@@ -2,6 +2,8 @@
 
 面向京东云雅典娜 `RE-CS-02` / `AX6600` 的可持续 OpenWrt / ImmortalWrt 固件项目。
 
+> **V2 候选分支**：保留 Linux 6.12/NSS，默认只选 OpenClash，PassWall、NAS 和 Docker 按需编译。候选镜像尚未完成实机验证。旧版发布产物不受此分支影响。见 [V2 构建与验证记录](docs/v2-candidate.md)。
+
 本仓库不是简单复制某个云编译仓库，而是一个“产品层”固件仓库：它把设备配置、包选择、上游来源、发布策略、校验规则和 GitHub Actions 自动构建都固定成机器可读文件，方便长期维护，也方便以后继续用 AI 辅助跟进上游更新。
 
 English documentation is available below.
@@ -23,14 +25,14 @@ English documentation is available below.
 
 | 能力 | 默认状态 | 说明 |
 | --- | --- | --- |
-| NSS 硬件加速 | 已启用并校验 | 保留 AX6600 / IPQ60xx 的核心性能优势 |
+| NSS 硬件加速 | 保留配置检查 | 实机转发性能需单独验证 |
 | 自动云编译 | 已启用 | `main` 成功构建会发布 prerelease |
 | 首刷和升级包 | 已生成 | `factory.bin` 用于首刷，`sysupgrade.bin` 用于 OpenWrt 内升级 |
 | HTTPS 包管理支持 | 已内置 | 包含 `wget-ssl`、`ca-bundle`、`ca-certificates` |
 | 中文界面 | 尽量集成 | i18n 包缺失时只警告，不阻断固件发布 |
 | Argon 主题 | 默认启用 | 首次进入 LuCI 即使用 Argon |
 | Athena LED | 设备目标内置 | 包含雅典娜 LED 相关 LuCI 支持 |
-| Docker / NAS / USB 扩展 | 已编译进固件 | 默认适合后续外接硬盘、容器、USB 网卡扩展 |
+| Docker / NAS / USB 扩展 | 按配置选择 | Docker 和 NAS 可选，USB 网卡配置仍默认选择 |
 
 ## 选择哪个文件刷机
 
@@ -38,8 +40,8 @@ English documentation is available below.
 
 | 文件 | 用途 |
 | --- | --- |
-| `*-factory.bin` | 从原厂固件、U-Boot Web、救砖环境或非 OpenWrt 系统首次刷入 |
-| `*-sysupgrade.bin` | 已经运行 OpenWrt / ImmortalWrt 时，在 LuCI 或命令行里升级 |
+| `*-factory.bin` | 为首刷准备；候选版的原厂/U-Boot 路径尚待实测 |
+| `*-sysupgrade.bin` | 为兼容的同路线固件升级准备；不承诺其他固件可直接保留配置升级 |
 
 刷机有风险。刷写前请确认：
 
@@ -50,7 +52,7 @@ English documentation is available below.
 
 ## 默认内置包
 
-默认固件偏“完整可用”，会把常用功能直接编译进镜像，避免后续因 apk 源变化导致装不上。
+候选默认固件保留常用组网功能，代理只预装 OpenClash 界面和组件，不预置 Mihomo 内核。
 
 主要包括：
 
@@ -58,12 +60,11 @@ English documentation is available below.
 - 网络与 NSS：NSS 相关配置、`dnsmasq-full`、`irqbalance`、`ethtool`
 - HTTPS 与证书：`wget-ssl`、`ca-bundle`、`ca-certificates`
 - DNS：`smartdns`、`mosdns`、`adguardhome`
-- 代理：`luci-app-openclash`、`luci-app-passwall`
+- 代理：`luci-app-openclash`
 - DDNS：`ddns-go`、`luci-app-ddns-go`
 - 远程连接：`zerotier`、`easytier`
 - 运维：`ttyd`、`luci-app-autoreboot`、`netdata`、`luci-app-statistics`
-- 存储：`luci-app-diskman`、`samba4-server`、USB 存储和常见文件系统支持
-- Docker：`docker`、`dockerd`、`containerd`、`docker-compose`、`luci-app-dockerman`
+- 可选：`passwall`（替换 OpenClash）、`storage-nas`（USB 存储、Diskman、Samba）、`docker`
 - 内存压缩：`zram-swap`
 
 完整包计划见 [targets/ax6600/package-plan.yml](targets/ax6600/package-plan.yml) 和 [docs/final-package-list.md](docs/final-package-list.md)。
@@ -74,9 +75,9 @@ English documentation is available below.
 
 1. 不要在路由器上执行全量 `apk upgrade`。
 2. 需要升级时，从本仓库 Releases 下载新的 `sysupgrade.bin` 整包升级。
-3. OpenClash 和 PassWall 可以都编译进固件，但运行时建议只启用一个主透明代理。
+3. 不要同时启用两套接管 DNS 和透明代理的服务。
 4. DNS 链路建议保持简单，不要让 AdGuardHome、mosdns、smartdns、OpenClash DNS 互相循环转发。
-5. Docker 已内置，但建议接外置硬盘后再长期运行容器。
+5. 如果选择 Docker 配置，建议使用外置存储运行长期容器。
 6. zram 保持默认压缩算法，不强行切换到内核不支持的 zstd。
 7. LuCI 里的 `System -> Plugins` 是新版 LuCI 自带插件页，没有插件挂载时为空，属于正常现象。
 
@@ -151,6 +152,8 @@ targets/ax6600/             设备 manifest、上游、兼容矩阵、功能策�
 
 Sustainable OpenWrt / ImmortalWrt firmware builds for the JDCloud `RE-CS-02` / `AX6600` router.
 
+> **V2 candidate:** Linux 6.12/NSS stays in place. OpenClash is the default proxy; PassWall, NAS and Docker are opt-in. Device qualification is pending. See [V2 build and validation notes](docs/v2-candidate.md).
+
 This repository is the product layer of the firmware line. It does not simply copy another build repository. Instead, it keeps device policy, package selection, upstream sources, release rules, validation checks, and GitHub Actions workflows in machine-readable files so the project can be maintained over time.
 
 ## Project Status
@@ -167,19 +170,19 @@ Download the latest firmware from [Releases](https://github.com/zhyzhaogit/ax660
 
 ## Highlights
 
-- NSS hardware acceleration is required and validated.
+- Required NSS build settings are checked; device forwarding tests are separate.
 - GitHub Actions builds firmware automatically.
 - Main-branch builds publish prereleases when successful.
 - HTTPS package management support is built in through `wget-ssl`, `ca-bundle`, and `ca-certificates`.
 - Chinese LuCI translations are selected when available, but missing translations do not block releases.
-- Docker, Samba4, Diskman, USB storage, USB network adapters, OpenClash, PassWall, SmartDNS, MosDNS, AdGuardHome, ddns-go, EasyTier, and ZeroTier are compiled in by default.
+- OpenClash (without a bundled Mihomo core), USB network adapters, SmartDNS, MosDNS, AdGuardHome, ddns-go, EasyTier, and ZeroTier are selected by default. NAS, Docker, and PassWall require explicit profile selection.
 
 ## Which Image Should I Use?
 
 | File | Use case |
 | --- | --- |
-| `*-factory.bin` | First flash from stock firmware, U-Boot Web recovery, or non-OpenWrt firmware |
-| `*-sysupgrade.bin` | Upgrade from an existing OpenWrt / ImmortalWrt installation |
+| `*-factory.bin` | First-flash image; candidate stock/U-Boot paths are not yet verified |
+| `*-sysupgrade.bin` | Upgrade image for a compatible firmware line; cross-firmware settings preservation is unverified |
 
 Flashing is risky. Make sure you have a backup, a recovery path, and the correct device model before using these images.
 
@@ -188,7 +191,7 @@ Flashing is risky. Make sure you have a backup, a recovery path, and the correct
 - Do not run a full `apk upgrade` on the router. Prefer flashing a newly built `sysupgrade.bin`.
 - Keep only one transparent proxy stack active at runtime. OpenClash and PassWall can both be installed, but they should not both own DNS and TPROXY rules at the same time.
 - Keep the DNS chain simple. Avoid circular forwarding between AdGuardHome, MosDNS, SmartDNS, and proxy DNS components.
-- Docker is included, but long-running containers are best used with external storage.
+- If you opt in to Docker, use external storage for long-running containers.
 - Keep zram on the kernel-supported default compression algorithm.
 
 ## Custom Builds

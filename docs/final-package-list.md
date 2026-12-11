@@ -1,6 +1,6 @@
 # Final Package List
 
-This is the current "compile it in by default" package direction for AX6600 / RE-CS-02.
+These are planned build selections for the AX6600 / RE-CS-02 candidate. The built manifest, not this document, determines what an image contains.
 
 ## Built In By The Device Target
 
@@ -11,13 +11,13 @@ These are already referenced by the `jdcloud_re-cs-02` device definition in the 
 
 ## Default Enabled Profiles
 
-- `memory-boost`
+- `access-localization`
 - `services`
+- `observability`
+- `memory-boost`
 - `proxy-stack`
 - `connectivity`
-- `storage-nas`
 - `usb-network`
-- `docker`
 
 ## Final Default Package Set
 
@@ -32,14 +32,10 @@ These are already referenced by the `jdcloud_re-cs-02` device definition in the 
 - `luci-i18n-autoreboot-zh-cn`
 - `luci-i18n-smartdns-zh-cn`
 - `luci-i18n-mosdns-zh-cn`
-- `luci-i18n-passwall-zh-cn`
 - `luci-i18n-zerotier-zh-cn`
 - `luci-i18n-easytier-zh-cn`
 - `luci-i18n-lucky-zh-cn`
-- `luci-i18n-diskman-zh-cn`
-- `luci-i18n-dockerman-zh-cn`
 - `luci-i18n-netdata-zh-cn`
-- `luci-i18n-samba4-zh-cn`
 - `luci-i18n-statistics-zh-cn`
 - `luci-i18n-ttyd-zh-cn`
 - `luci-i18n-upnp-zh-cn`
@@ -79,14 +75,8 @@ These are already referenced by the `jdcloud_re-cs-02` device definition in the 
 ### Proxy Stack
 
 - `luci-app-openclash`
-- `luci-app-passwall`
-- PassWall runtime markers:
-  - `CONFIG_PACKAGE_luci-app-passwall_Nftables_Transparent_Proxy=y`
-  - `CONFIG_PACKAGE_luci-app-passwall_INCLUDE_SingBox=y`
-  - `CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray=y`
-  - `CONFIG_PACKAGE_luci-app-passwall_INCLUDE_V2ray_Geodata=y`
-- Shared proxy support:
-  - `kmod-nft-tproxy`
+- `kmod-nft-tproxy`
+- Mihomo is not embedded in the default package.
 
 ### Remote Connectivity
 
@@ -94,6 +84,12 @@ These are already referenced by the `jdcloud_re-cs-02` device definition in the 
 - `luci-app-easytier`
 - `zerotier`
 - `luci-app-zerotier`
+
+## Optional Profiles
+
+### PassWall
+
+Use `passwall` instead of `proxy-stack` to include PassWall and its optional Chinese translation without OpenClash. See [V2 build and validation notes](v2-candidate.md).
 
 ### Storage / NAS
 
@@ -114,8 +110,9 @@ These are already referenced by the `jdcloud_re-cs-02` device definition in the 
 - `luci-app-diskman`
 - `samba4-server`
 - `luci-app-samba4`
+- Optional Chinese translations for Diskman and Samba
 
-### USB Network Adapters
+### USB Network Adapters (selected by default)
 
 - `kmod-usb-net`
 - `kmod-usb-net-rtl8152`
@@ -132,10 +129,10 @@ These are already referenced by the `jdcloud_re-cs-02` device definition in the 
 - `docker-compose`
 - `luci-lib-docker`
 - `luci-app-dockerman`
+- Optional Chinese translation for Dockerman
 
 ## Notes
 
-- This list is intentionally aggressive because the target device has relatively usable storage and the user wants future-heavy features compiled in.
-- Availability was cross-checked against the current upstream device tree, official ImmortalWrt feeds, and the referenced custom package repositories.
+- Check the candidate's resolved manifest before comparing installed packages, image size, or memory use.
 - Runtime enablement is still separate from compile-time inclusion. For example, Samba, ksmbd, Docker, and proxy tools can all be compiled in without forcing all services to start by default.
 - Custom-feed packages are compiled into the image. Their remote APK repository entries are disabled in the generated image unless a real public `packages.adb` index exists.
